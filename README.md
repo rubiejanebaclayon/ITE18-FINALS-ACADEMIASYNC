@@ -194,4 +194,4 @@ For Render:
 
 ## Privacy and scope
 
-Use synthetic records during development. Do not store file binaries in PostgreSQL; store secure external file URLs. This prototype does not implement official semester grades, GWA/GPA, attendance, registrar transcripts, WebSockets, payments, video conferencing, plagiarism detection or third-party LMS integration.
+Use synthetic records during development. Do not store file binaries in PostgreSQL; store secure external file URLs. TThis prototype implements enrollment-level final grade recording, including numerical grades (1.00–5.00), INC status, grade remarks, grader identity, and grading timestamp. It does not implement GWA/GPA computation, attendance, registrar transcripts, WebSockets, payments, video conferencing, plagiarism detection, or third-party LMS integration.
