@@ -48,6 +48,11 @@ export class SubmissionsService {
         'Approved course enrollment is required.',
       );
     }
+    if (resubmit && new Date() > assignment.dueDate) {
+  throw new ConflictException(
+    'The assignment deadline has passed. Resubmission is no longer allowed.',
+  );
+}
 
     const status =
       new Date() <= assignment.dueDate ? 'SUBMITTED' : 'LATE';
@@ -127,33 +132,46 @@ export class SubmissionsService {
         });
       }
 
-      // SUBMISSION HISTORY
-      const previous = await tx.submissionHistory.count({
-        where: { submissionId: submission.id },
-      });
+      /// SUBMISSION HISTORY
+const previous = await tx.submissionHistory.count({
+  where: { submissionId: submission.id },
+});
 
-      await tx.submissionHistory.create({
-        data: {
-          submissionId: submission.id,
-          actedById: actor.sub,
-          versionNumber: previous + 1,
-          statusSnapshot: status,
-          contentUrlSnapshot: dto.contentUrl,
-          remarks: resubmit
-            ? 'Resubmission'
-            : 'Initial submission',
-        },
-      });
+let revisionNumber = 1;
 
-      return tx.submission.findUnique({
-        where: { id: submission.id },
-        include: {
-          attachments: true,
-          histories: true,
-        },
-      });
-    });
-  }
+if (resubmit) {
+  const latestHistory = await tx.submissionHistory.findFirst({
+    where: { submissionId: submission.id },
+    orderBy: { versionNumber: 'desc' },
+    select: { revisionNumber: true },
+  });
+
+  revisionNumber = (latestHistory?.revisionNumber ?? 1) + 1;
+}
+
+await tx.submissionHistory.create({
+  data: {
+    submissionId: submission.id,
+    actedById: actor.sub,
+    versionNumber: previous + 1,
+    revisionNumber: revisionNumber,
+    statusSnapshot: status,
+    contentUrlSnapshot: dto.contentUrl,
+    remarks: resubmit
+      ? 'Resubmission'
+      : 'Initial submission',
+  },
+});
+
+return tx.submission.findUnique({
+  where: { id: submission.id },
+  include: {
+    attachments: true,
+    histories: true,
+  },
+});
+});
+}
 
   // ==========================================
   // INSTRUCTOR GRADING
@@ -231,18 +249,24 @@ export class SubmissionsService {
       const count = await tx.submissionHistory.count({
         where: { submissionId: id },
       });
+      const latestHistory = await tx.submissionHistory.findFirst({
+  where: { submissionId: id },
+  orderBy: { versionNumber: 'desc' },
+  select: { revisionNumber: true },
+});
 
       await tx.submissionHistory.create({
-        data: {
-          submissionId: id,
-          actedById: actor.sub,
-          versionNumber: count + 1,
-          statusSnapshot: 'GRADED',
-          contentUrlSnapshot: sub.contentUrl,
-          scoreSnapshot: score,
-          remarks: dto.remarks || dto.feedback,
-        },
-      });
+  data: {
+    submissionId: id,
+    actedById: actor.sub,
+    versionNumber: count + 1,
+    revisionNumber: latestHistory?.revisionNumber ?? 1,
+    statusSnapshot: 'GRADED',
+    contentUrlSnapshot: sub.contentUrl,
+    scoreSnapshot: score,
+    remarks: dto.remarks || dto.feedback,
+  },
+});
 
       return updated;
     });
@@ -272,12 +296,18 @@ export class SubmissionsService {
       const count = await tx.submissionHistory.count({
         where: { submissionId: sub.id },
       });
+      const latestHistory = await tx.submissionHistory.findFirst({
+  where: { submissionId: sub.id },
+  orderBy: { versionNumber: 'desc' },
+  select: { revisionNumber: true },
+});
 
       await tx.submissionHistory.create({
         data: {
           submissionId: sub.id,
           actedById: actor.sub,
           versionNumber: count + 1,
+          revisionNumber: latestHistory?.revisionNumber ?? 1,
           statusSnapshot: status,
           contentUrlSnapshot: sub.contentUrl,
           scoreSnapshot: score,

@@ -19,11 +19,12 @@ describe('SubmissionsService', () => {
     submissionAttachment: {
       createMany: jest.fn(),
     },
-    submissionHistory: {
-      count: jest.fn(),
-      create: jest.fn(),
-      findMany: jest.fn(),
-    },
+   submissionHistory: {
+  count: jest.fn(),
+  create: jest.fn(),
+  findMany: jest.fn(),
+  findFirst: jest.fn(),
+},
   };
 
   const prisma = {
@@ -109,6 +110,9 @@ describe('SubmissionsService', () => {
     });
 
     tx.submissionHistory.count.mockResolvedValue(0);
+    tx.submissionHistory.findFirst.mockResolvedValue({
+  revisionNumber: 1,
+});
     tx.submissionHistory.create.mockResolvedValue({});
   });
 
@@ -244,6 +248,7 @@ describe('SubmissionsService', () => {
       });
     });
 
+
     it('should resubmit a returned submission', async () => {
       setupApprovedEnrollment();
 
@@ -294,11 +299,32 @@ describe('SubmissionsService', () => {
         expect.objectContaining({
           data: expect.objectContaining({
             versionNumber: 2,
+             revisionNumber: 2,
             remarks: 'Resubmission',
           }),
         }),
       );
     });
+    it('should reject resubmission after the assignment deadline', async () => {
+  setupApprovedEnrollment();
+
+  prisma.assignment.findUnique.mockResolvedValue(
+    assignmentRow({
+      dueDate: new Date('2000-01-01T00:00:00.000Z'),
+    }),
+  );
+
+  await expect(
+    service.submit(
+      50,
+      { contentUrl: 'https://example.com/revised.pdf' },
+      student,
+      true,
+    ),
+  ).rejects.toBeInstanceOf(ConflictException);
+
+  expect(prisma.$transaction).not.toHaveBeenCalled();
+});
 
     it('should reject resubmission when no previous submission exists', async () => {
       setupApprovedEnrollment();
@@ -349,6 +375,7 @@ describe('SubmissionsService', () => {
         performanceStatus: 'PASSED',
       });
 
+
       const result = await service.grade(
         100,
         {
@@ -358,6 +385,15 @@ describe('SubmissionsService', () => {
         },
         instructor,
       );
+
+      expect(tx.submissionHistory.create).toHaveBeenCalledWith(
+  expect.objectContaining({
+    data: expect.objectContaining({
+      revisionNumber: 1,
+      statusSnapshot: 'GRADED',
+    }),
+  }),
+);
 
       expect(tx.submission.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -491,6 +527,7 @@ describe('SubmissionsService', () => {
         submissionStatus: 'RETURNED',
       });
 
+
       const result = await service.grade(
         100,
         {
@@ -500,6 +537,15 @@ describe('SubmissionsService', () => {
         },
         instructor,
       );
+
+      expect(tx.submissionHistory.create).toHaveBeenCalledWith(
+  expect.objectContaining({
+    data: expect.objectContaining({
+      revisionNumber: 1,
+      statusSnapshot: 'RETURNED',
+    }),
+  }),
+);
 
       expect(tx.submission.update).toHaveBeenCalledWith({
         where: { id: 100 },

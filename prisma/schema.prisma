@@ -258,6 +258,7 @@ model SubmissionHistory {
   submissionId       Int              @map("submission_id")
   actedById          Int              @map("acted_by_id")
   versionNumber      Int              @map("version_number")
+    revisionNumber     Int              @default(1) @map("revision_number")
   statusSnapshot     SubmissionStatus @map("status_snapshot")
   contentUrlSnapshot String?          @map("content_url_snapshot")
   scoreSnapshot      Int?             @map("score_snapshot")
