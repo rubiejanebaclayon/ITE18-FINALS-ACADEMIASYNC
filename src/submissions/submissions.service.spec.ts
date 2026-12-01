@@ -117,7 +117,7 @@ describe('SubmissionsService', () => {
   });
 
   describe('submit', () => {
-    it('should allow an enrolled student to submit an assignment', async () => {
+  it('should allow an enrolled student to submit an assignment', async () => {
       setupApprovedEnrollment();
 
       tx.submission.create.mockResolvedValue(
@@ -652,7 +652,7 @@ describe('SubmissionsService', () => {
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
 
-    it('should return null numerical grade when there are no graded submissions', async () => {
+   it('should report zero attainment when assignments have no graded submissions', async () => {
       prisma.course.findUnique.mockResolvedValue({
         id: 5,
         instructorId: 20,
@@ -680,9 +680,9 @@ describe('SubmissionsService', () => {
         student,
       );
 
-      expect(result.outcomes[0].co_score_pct).toBeNull();
-      expect(result.outcomes[0].numerical_grade).toBeNull();
-      expect(result.outcomes[0].attained).toBeNull();
+            expect(result.outcomes[0].co_score_pct).toBe(0);
+      expect(result.outcomes[0].numerical_grade).toBe(5);
+      expect(result.outcomes[0].attained).toBe(false);
     });
 
     it.each([

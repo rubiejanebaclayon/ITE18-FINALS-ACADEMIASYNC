@@ -417,9 +417,9 @@ export class SubmissionsService {
           0,
         );
 
-        const pct = max
-          ? Number(((earned / max) * 100).toFixed(2))
-          : null;
+        const pct = max > 0
+  ? Number(((earned / max) * 100).toFixed(2))
+  : null;
 
         return {
           co_code: co.coCode,
