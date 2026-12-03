@@ -334,7 +334,42 @@ describe('CoursesService', () => {
           title: 'Welcome',
           content: 'Welcome to ITE18.',
           isPinned: true,
+          isPublished: true,
         },
+      });
+    });
+        it('should return only published announcements to students', async () => {
+      prisma.course.findUnique.mockResolvedValue(sampleCourse);
+      prisma.enrollment.findUnique.mockResolvedValue({
+        enrollmentStatus: EnrollmentStatus.APPROVED,
+      });
+      prisma.courseAnnouncement.findMany.mockResolvedValue([]);
+
+      await service.announcements(10, student);
+
+      expect(prisma.courseAnnouncement.findMany).toHaveBeenCalledWith({
+        where: {
+          courseId: 10,
+          isPublished: true,
+        },
+        orderBy: [
+          { isPinned: 'desc' },
+          { createdAt: 'desc' },
+        ],
+      });
+    });
+
+    it('should return all announcements to admins', async () => {
+      prisma.courseAnnouncement.findMany.mockResolvedValue([]);
+
+      await service.announcements(10, admin);
+
+      expect(prisma.courseAnnouncement.findMany).toHaveBeenCalledWith({
+        where: { courseId: 10 },
+        orderBy: [
+          { isPinned: 'desc' },
+          { createdAt: 'desc' },
+        ],
       });
     });
   });

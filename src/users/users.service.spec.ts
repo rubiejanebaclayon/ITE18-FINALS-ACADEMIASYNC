@@ -2,6 +2,7 @@
 import { UsersService } from './users.service';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import * as argon2 from 'argon2';
+import { Prisma } from '@prisma/client';
 
 jest.mock('argon2', () => ({
   hash: jest.fn(),
@@ -56,6 +57,7 @@ describe('UsersService', () => {
       );
     });
   });
+
 
   describe('create', () => {
     const userDto = {
@@ -118,7 +120,27 @@ describe('UsersService', () => {
 
       expect(prisma.user.create).not.toHaveBeenCalled();
     });
+
+    it('should reject a concurrent duplicate email or institutional ID', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+
+      const prismaError = new Prisma.PrismaClientKnownRequestError(
+        'Unique constraint failed',
+        {
+          code: 'P2002',
+          clientVersion: 'test',
+          meta: { target: ['institutional_id'] },
+        },
+      );
+
+      prisma.user.create.mockRejectedValue(prismaError);
+
+      await expect(
+        service.create(userDto),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
   });
+
 
   describe('getProfile', () => {
     it('should return the requested profile', async () => {

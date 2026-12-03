@@ -125,7 +125,10 @@ export class CoursesService {
     await this.assertReadable(courseId, actor);
 
     return this.prisma.courseAnnouncement.findMany({
-      where: { courseId },
+      where: {
+        courseId,
+        ...(actor.role === 'STUDENT' ? { isPublished: true } : {}),
+      },
       orderBy: [
         { isPinned: 'desc' },
         { createdAt: 'desc' },
@@ -143,6 +146,7 @@ export class CoursesService {
         title: dto.title,
         content: dto.content,
         isPinned: !!dto.isPinned,
+         isPublished: dto.isPublished ?? true,
       },
     });
   }

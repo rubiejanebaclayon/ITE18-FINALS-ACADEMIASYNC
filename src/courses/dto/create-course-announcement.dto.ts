@@ -14,14 +14,14 @@ export class CreateCourseAnnouncementDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(200)
-  title: string;
+  title!: string;
 
   @ApiProperty({
     example: 'Welcome to Systems Integration and Architecture. Please check the course materials regularly.',
   })
   @IsString()
   @IsNotEmpty()
-  content: string;
+  content!: string;
 
   @ApiPropertyOptional({
     example: false,
@@ -31,4 +31,13 @@ export class CreateCourseAnnouncementDto {
   @IsOptional()
   @IsBoolean()
   isPinned?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Whether this announcement is visible to students.',
+    default: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isPublished?: boolean;
 }

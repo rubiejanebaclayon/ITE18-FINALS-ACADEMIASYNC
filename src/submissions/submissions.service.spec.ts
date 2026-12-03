@@ -249,6 +249,60 @@ describe('SubmissionsService', () => {
     });
 
 
+
+it('should append new attachments when resubmitting a returned submission', async () => {
+  setupApprovedEnrollment();
+
+  tx.submission.findUnique
+    .mockResolvedValueOnce({
+      id: 100,
+      submissionStatus: 'RETURNED',
+    })
+    .mockResolvedValueOnce(
+      submissionRow({
+        submissionStatus: 'SUBMITTED',
+      }),
+    );
+
+  tx.submission.update.mockResolvedValue(
+    submissionRow({
+      submissionStatus: 'SUBMITTED',
+    }),
+  );
+
+  tx.submissionHistory.count.mockResolvedValue(1);
+
+  await service.submit(
+    50,
+    {
+      contentUrl: 'https://example.com/revised.pdf',
+      attachments: [
+        {
+          fileName: 'new-supporting-file.pdf',
+          fileUrl: 'https://example.com/new-supporting-file.pdf',
+          fileType: 'application/pdf',
+        },
+      ],
+    },
+    student,
+    true,
+  );
+
+  expect(tx.submissionAttachment.createMany).toHaveBeenCalledWith({
+    data: [
+      {
+        submissionId: 100,
+        fileName: 'new-supporting-file.pdf',
+        fileUrl: 'https://example.com/new-supporting-file.pdf',
+        fileType: 'application/pdf',
+      },
+    ],
+  });
+
+  expect(tx.submissionAttachment.createMany).toHaveBeenCalledTimes(1);
+});
+
+
     it('should resubmit a returned submission', async () => {
       setupApprovedEnrollment();
 

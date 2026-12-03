@@ -138,6 +138,7 @@ model CourseAnnouncement {
   title     String   @db.VarChar(200)
   content   String
   isPinned  Boolean  @default(false) @map("is_pinned")
+  isPublished Boolean @default(true) @map("is_published")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
   course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)

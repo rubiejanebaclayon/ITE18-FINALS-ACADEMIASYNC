@@ -376,6 +376,7 @@ describe('Assignment and Submission Workflow (e2e)', () => {
     });
   });
 
+
   describe('Returned work and resubmission', () => {
     it('should allow the assigned instructor to return a submission', async () => {
       const response = await request(app.getHttpServer())
@@ -391,7 +392,7 @@ describe('Assignment and Submission Workflow (e2e)', () => {
       expect(response.body.submissionStatus).toBe('RETURNED');
     });
 
-    it('should allow the student to resubmit returned work', async () => {
+    it('should allow the student to resubmit returned work and preserve attachments', async () => {
       const assignment = await prisma.assignment.findFirstOrThrow({
         where: {
           courseId,
@@ -404,11 +405,40 @@ describe('Assignment and Submission Workflow (e2e)', () => {
         .set(auth(studentToken))
         .send({
           contentUrl: 'https://example.com/submissions/e2e-revised.pdf',
+          attachments: [
+            {
+              fileName: 'new-supporting-file.pdf',
+              fileUrl: 'https://example.com/files/e2e-new-support.pdf',
+              fileType: 'application/pdf',
+            },
+          ],
         })
         .expect(200);
 
       expect(response.body.submissionStatus).toBe('SUBMITTED');
       expect(response.body.id).toBe(submissionId);
+
+      // Verify original and new attachment records in the database.
+      const attachments = await prisma.submissionAttachment.findMany({
+        where: {
+          submissionId,
+        },
+      });
+
+      expect(attachments).toHaveLength(2);
+
+      expect(attachments).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            fileName: 'supporting-file.pdf',
+            fileUrl: 'https://example.com/files/e2e-support.pdf',
+          }),
+          expect.objectContaining({
+            fileName: 'new-supporting-file.pdf',
+            fileUrl: 'https://example.com/files/e2e-new-support.pdf',
+          }),
+        ]),
+      );
     });
 
     it('should allow the instructor to grade the resubmitted work', async () => {
@@ -439,6 +469,7 @@ describe('Assignment and Submission Workflow (e2e)', () => {
       expect(response.body.length).toBeGreaterThanOrEqual(4);
     });
   });
+
 
   describe('Late submissions and score validation', () => {
     it('should mark a submission as LATE when submitted after the deadline', async () => {

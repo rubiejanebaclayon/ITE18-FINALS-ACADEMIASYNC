@@ -12,7 +12,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -29,12 +34,20 @@ export class UsersController {
 
   @Get()
   @Roles('ADMIN')
+  @ApiOperation({
+    summary: 'List users',
+    description: 'Allows administrators to retrieve users, optionally filtered by role.',
+  })
   list(@Query('role') role?: string) {
     return this.service.list(role);
   }
 
   @Post()
   @Roles('ADMIN')
+  @ApiOperation({
+    summary: 'Create a user',
+    description: 'Allows administrators to create a user account.',
+  })
   create(@Body() dto: CreateUserDto) {
     return this.service.create(dto);
   }
@@ -48,6 +61,10 @@ export class ProfilesController {
   constructor(private service: UsersService) {}
 
   @Get(':userId')
+  @ApiOperation({
+    summary: 'Get a user profile',
+    description: 'Retrieves a profile by user ID. Students can only access their own profiles.',
+  })
   get(
     @Param('userId', ParseIntPipe) id: number,
     @CurrentUser() actor: any,
@@ -63,6 +80,10 @@ export class ProfilesController {
   }
 
   @Patch(':userId')
+  @ApiOperation({
+    summary: 'Update a user profile',
+    description: 'Updates a profile. Non-administrator users can only update their own profiles.',
+  })
   update(
     @Param('userId', ParseIntPipe) id: number,
     @Body() dto: any,
