@@ -1,65 +1,25 @@
 {
-  "name": "academiasync-backend",
-  "version": "1.0.0",
+  "name": "academiasync",
+  "version": "2.0.0",
   "private": true,
-  "description": "AcademiaSync academic management backend - ITE 18 Backend Track",
+  "type": "module",
   "scripts": {
-    "build": "nest build",
-    "format": "prettier --write \"src/**/*.ts\" \"prisma/**/*.ts\"",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
-    "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:deploy": "prisma migrate deploy",
-    "prisma:studio": "prisma studio",
-    "prisma:seed": "ts-node prisma/seed.ts",
-    "test": "jest",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "build": "nuxt build",
+    "dev": "nuxt dev --port 5173",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck"
   },
   "dependencies": {
-    "@nestjs/common": "11.2.12",
-    "@nestjs/config": "4.0.4",
-    "@nestjs/core": "11.2.12",
-    "@nestjs/jwt": "11.0.2",
-    "@nestjs/platform-express": "11.2.12",
-    "@nestjs/swagger": "11.4.8",
-    "@prisma/client": "5.22.0",
-    "argon2": "0.41.1",
-    "class-transformer": "0.5.1",
-    "class-validator": "0.14.1",
-    "helmet": "8.0.0",
-    "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.1"
+    "@pinia/nuxt": "^0.5.5",
+    "nuxt": "^3.14.1592",
+    "pinia": "^2.2.6",
+    "vue": "^3.5.13",
+    "vue-router": "^4.4.5"
   },
   "devDependencies": {
-    "@nestjs/cli": "11.0.24",
-    "@nestjs/schematics": "11.1.0",
-    "@nestjs/testing": "11.2.12",
-    "@types/express": "5.0.0",
-    "@types/jest": "29.5.14",
-    "@types/node": "22.10.2",
-    "@types/supertest": "^7.2.1",
-    "jest": "29.7.0",
-    "prettier": "3.4.2",
-    "prisma": "5.22.0",
-    "supertest": "^7.3.2",
-    "ts-jest": "29.2.5",
-    "ts-node": "10.9.2",
-    "typescript": "5.7.2"
-  },
-  "engines": {
-    "node": ">=20.0.0"
-  },
-  "prisma": {
-    "seed": "ts-node prisma/seed.ts"
-  },
-  "allowScripts": {
-    "@prisma/client@5.22.0": true,
-    "@prisma/engines@5.22.0": true,
-    "prisma@5.22.0": true,
-    "argon2@0.41.1": true,
-    "@scarf/scarf": false
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3"
   }
 }
